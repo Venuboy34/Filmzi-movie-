@@ -1,0 +1,1568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Filmzi - Movies & TV Series</title>
+    <link rel="icon" href="https://ar-hosting.pages.dev/1757327281842.jpg" type="image/jpeg">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.plyr.io/3.7.8/plyr.css">
+    <style>
+        :root {
+            --navy-blue: #0A1D3C;
+            --silver-gray: #C0C0C0;
+            --black: #000000;
+            --white: #FFFFFF;
+            --dark-blue: #05152E;
+            --light-blue: #1E3A8A;
+            --plyr-color-main: #1E3A8A;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: var(--navy-blue);
+            color: var(--silver-gray);
+            line-height: 1.6;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+        
+        /* Header Styles */
+        header {
+            background-color: rgba(10, 29, 60, 0.95);
+            padding: 15px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo img {
+            height: 40px;
+            margin-right: 10px;
+            border-radius: 50%;
+        }
+        
+        .logo h1 {
+            color: var(--silver-gray);
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+        
+        nav ul li {
+            margin-left: 20px;
+        }
+        
+        nav ul li a {
+            color: var(--silver-gray);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+            font-size: 16px;
+        }
+        
+        nav ul li a:hover {
+            color: var(--white);
+        }
+        
+        .search-container {
+            position: relative;
+            width: 300px;
+        }
+        
+        .search-bar {
+            width: 100%;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 20px;
+            background-color: rgba(192, 192, 192, 0.2);
+            color: var(--white);
+            padding-left: 40px;
+        }
+        
+        .search-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--silver-gray);
+        }
+        
+        .search-results {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            width: 100%;
+            background-color: var(--navy-blue);
+            border-radius: 0 0 5px 5px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+            display: none;
+            z-index: 101;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .search-result-item {
+            padding: 10px 15px;
+            border-bottom: 1px solid rgba(192, 192, 192, 0.2);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            transition: background-color 0.3s;
+        }
+        
+        .search-result-item:hover {
+            background-color: rgba(192, 192, 192, 0.1);
+        }
+        
+        .search-result-item img {
+            width: 40px;
+            height: 60px;
+            object-fit: cover;
+            margin-right: 10px;
+            border-radius: 3px;
+        }
+        
+        .mobile-search {
+            display: none;
+            width: 100%;
+            margin-top: 10px;
+            position: relative;
+        }
+        
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--silver-gray);
+            font-size: 24px;
+            cursor: pointer;
+        }
+        
+        /* Hero Section */
+        .hero {
+            height: 500px;
+            position: relative;
+            margin-bottom: 40px;
+            overflow: hidden;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        
+        .hero-slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 1s ease-in-out;
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: flex-end;
+            padding: 30px;
+        }
+        
+        .hero-slide.active {
+            opacity: 1;
+            z-index: 2;
+        }
+        
+        .hero-content {
+            background: linear-gradient(to top, rgba(10, 29, 60, 0.9), transparent);
+            padding: 20px;
+            width: 100%;
+            border-radius: 5px;
+        }
+        
+        .hero-content h2 {
+            font-size: 32px;
+            margin-bottom: 10px;
+            color: var(--white);
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+        }
+        
+        .hero-content p {
+            margin-bottom: 15px;
+            max-width: 600px;
+            font-size: 16px;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.7);
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background-color: var(--light-blue);
+            color: var(--white);
+            text-decoration: none;
+            border-radius: 5px;
+            transition: background-color 0.3s, transform 0.2s;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .btn:hover {
+            background-color: #2D4BA8;
+            transform: translateY(-2px);
+        }
+        
+        .btn-outline {
+            background-color: transparent;
+            border: 2px solid var(--silver-gray);
+            color: var(--silver-gray);
+        }
+        
+        .btn-outline:hover {
+            background-color: rgba(192, 192, 192, 0.1);
+        }
+        
+        /* Content Sections */
+        .section-title {
+            font-size: 28px;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--light-blue);
+            color: var(--white);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .view-all {
+            font-size: 14px;
+            color: var(--silver-gray);
+            text-decoration: none;
+        }
+        
+        .view-all:hover {
+            text-decoration: underline;
+        }
+        
+        .media-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 25px;
+            margin-bottom: 50px;
+        }
+        
+        .media-card {
+            background-color: rgba(10, 29, 60, 0.7);
+            border-radius: 8px;
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .media-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .media-card img {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            transition: transform 0.3s;
+        }
+        
+        .media-card:hover img {
+            transform: scale(1.05);
+        }
+        
+        .media-info {
+            padding: 15px;
+        }
+        
+        .media-info h3 {
+            font-size: 18px;
+            margin-bottom: 8px;
+            color: var(--white);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .media-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            color: rgba(192, 192, 192, 0.7);
+        }
+        
+        .rating {
+            display: flex;
+            align-items: center;
+        }
+        
+        .rating i {
+            color: gold;
+            margin-right: 5px;
+        }
+        
+        /* Details Page Styles */
+        .detail-container {
+            padding: 40px 0;
+        }
+        
+        .detail-header {
+            display: flex;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .detail-poster {
+            width: 300px;
+            height: 450px;
+            object-fit: cover;
+            border-radius: 5px;
+            margin-right: 30px;
+            margin-bottom: 20px;
+        }
+        
+        .detail-info {
+            flex: 1;
+            min-width: 300px;
+        }
+        
+        .detail-title {
+            font-size: 32px;
+            margin-bottom: 10px;
+            color: var(--white);
+        }
+        
+        .detail-meta {
+            display: flex;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+            gap: 10px;
+        }
+        
+        .detail-meta span {
+            background-color: rgba(192, 192, 192, 0.2);
+            padding: 5px 10px;
+            border-radius: 3px;
+            font-size: 14px;
+        }
+        
+        .detail-description {
+            margin-bottom: 20px;
+            line-height: 1.8;
+        }
+        
+        .detail-cast {
+            margin-bottom: 30px;
+        }
+        
+        .cast-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .cast-card {
+            text-align: center;
+        }
+        
+        .cast-card img {
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 50%;
+            margin-bottom: 10px;
+        }
+        
+        .quality-options {
+            margin-bottom: 30px;
+        }
+        
+        .quality-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .season-selector {
+            margin-bottom: 20px;
+        }
+        
+        .season-selector select {
+            padding: 10px;
+            background-color: rgba(192, 192, 192, 0.2);
+            color: var(--white);
+            border: none;
+            border-radius: 5px;
+            width: 200px;
+        }
+        
+        .episode-list {
+            display: grid;
+            gap: 10px;
+        }
+        
+        .episode-card {
+            background-color: rgba(10, 29, 60, 0.7);
+            padding: 15px;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .episode-info {
+            flex: 1;
+            min-width: 200px;
+            margin-bottom: 10px;
+        }
+        
+        .episode-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        /* Watch Page Styles */
+        .watch-container {
+            padding: 20px 0;
+        }
+        
+        .back-button {
+            margin-bottom: 20px;
+        }
+        
+        .player-container {
+            width: 100%;
+            max-width: 1000px;
+            margin: 0 auto;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+        
+        .watch-info {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: rgba(10, 29, 60, 0.7);
+            border-radius: 8px;
+        }
+        
+        .watch-title {
+            font-size: 24px;
+            margin-bottom: 10px;
+            color: var(--white);
+        }
+        
+        /* Loading Spinner */
+        .loader {
+            display: inline-block;
+            width: 80px;
+            height: 80px;
+            margin: 40px auto;
+            display: none;
+        }
+        
+        .loader:after {
+            content: " ";
+            display: block;
+            width: 64px;
+            height: 64px;
+            margin: 8px;
+            border-radius: 50%;
+            border: 6px solid var(--silver-gray);
+            border-color: var(--silver-gray) transparent var(--silver-gray) transparent;
+            animation: loader 1.2s linear infinite;
+        }
+        
+        @keyframes loader {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Error Message */
+        .error-message {
+            text-align: center;
+            padding: 40px;
+            color: #ff6b6b;
+            display: none;
+        }
+        
+        /* Footer */
+        footer {
+            background-color: var(--black);
+            padding: 40px 0 20px;
+            margin-top: 50px;
+        }
+        
+        .copyright {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid rgba(192, 192, 192, 0.2);
+            font-size: 14px;
+            color: rgba(192, 192, 192, 0.7);
+        }
+        
+        .disclaimer {
+            text-align: center;
+            margin-top: 10px;
+            font-size: 12px;
+            color: rgba(192, 192, 192, 0.5);
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        /* Responsive Styles */
+        @media (max-width: 992px) {
+            .media-grid {
+                grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .header-content {
+                flex-wrap: wrap;
+            }
+            
+            nav {
+                display: none;
+                width: 100%;
+                order: 3;
+                margin-top: 15px;
+            }
+            
+            nav.active {
+                display: block;
+            }
+            
+            nav ul {
+                flex-direction: column;
+            }
+            
+            nav ul li {
+                margin: 10px 0;
+            }
+            
+            .search-container {
+                display: none;
+            }
+            
+            .mobile-search {
+                display: block;
+            }
+            
+            .mobile-menu-btn {
+                display: block;
+            }
+            
+            .hero {
+                height: 400px;
+            }
+            
+            .hero-content h2 {
+                font-size: 24px;
+            }
+            
+            .media-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+                gap: 15px;
+            }
+            
+            .media-card img {
+                height: 225px;
+            }
+            
+            .footer-content {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+            
+            .detail-header {
+                flex-direction: column;
+            }
+            
+            .detail-poster {
+                width: 100%;
+                margin-right: 0;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .hero {
+                height: 350px;
+            }
+            
+            .hero-content {
+                padding: 15px;
+            }
+            
+            .hero-content h2 {
+                font-size: 20px;
+            }
+            
+            .hero-content p {
+                font-size: 14px;
+            }
+            
+            .btn {
+                padding: 10px 20px;
+                font-size: 14px;
+            }
+            
+            .section-title {
+                font-size: 24px;
+            }
+            
+            .media-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .quality-buttons {
+                flex-direction: column;
+            }
+            
+            .episode-card {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .episode-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header with Navigation -->
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <img src="https://ar-hosting.pages.dev/1757327281842.jpg" alt="Filmzi Logo">
+                    <h1>Filmzi</h1>
+                </div>
+                
+                <button class="mobile-menu-btn" id="mobileMenuBtn">
+                    <i class="fas fa-bars"></i>
+                </button>
+                
+                <nav id="mainNav">
+                    <ul>
+                        <li><a href="#" class="nav-link" data-page="home">Home</a></li>
+                        <li><a href="#" class="nav-link" data-page="movies">Movies</a></li>
+                        <li><a href="#" class="nav-link" data-page="tv">TV Series</a></li>
+                    </ul>
+                </nav>
+                
+                <div class="search-container">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" class="search-bar" placeholder="Search movies, TV series...">
+                    <div class="search-results">
+                        <!-- Search results will be populated here -->
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mobile-search">
+                <i class="fas fa-search search-icon"></i>
+                <input type="text" class="search-bar" placeholder="Search movies, TV series...">
+                <div class="search-results">
+                    <!-- Search results will be populated here -->
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container">
+        <!-- Home Page Content -->
+        <div id="homePage">
+            <!-- Hero Section -->
+            <section class="hero" id="heroSection">
+                <!-- Hero slides will be populated here -->
+            </section>
+
+            <!-- Loading Spinner -->
+            <div class="loader" id="mainLoader"></div>
+
+            <!-- Error Message -->
+            <div class="error-message" id="errorMessage">
+                <i class="fas fa-exclamation-circle" style="font-size: 48px; margin-bottom: 20px;"></i>
+                <h2>Failed to load content</h2>
+                <p>Please check your connection and try again</p>
+                <button class="btn" style="margin-top: 20px;" id="retryButton">Retry</button>
+            </div>
+
+            <!-- Latest Movies Section -->
+            <section>
+                <h2 class="section-title">
+                    Latest Movies (2025)
+                    <a href="#" class="view-all" id="viewAllMovies">View All <i class="fas fa-chevron-right"></i></a>
+                </h2>
+                <div class="media-grid" id="latestMovies">
+                    <!-- Latest movies will be populated here -->
+                </div>
+            </section>
+
+            <!-- Latest TV Series Section -->
+            <section>
+                <h2 class="section-title">
+                    Latest TV Series (2025)
+                    <a href="#" class="view-all" id="viewAllTV">View All <i class="fas fa-chevron-right"></i></a>
+                </h2>
+                <div class="media-grid" id="latestTV">
+                    <!-- Latest TV series will be populated here -->
+                </div>
+            </section>
+        </div>
+
+        <!-- Details Page Content (initially hidden) -->
+        <div id="detailsPage" style="display: none;">
+            <div class="detail-container">
+                <!-- Details content will be populated here -->
+            </div>
+        </div>
+
+        <!-- Watch Page Content (initially hidden) -->
+        <div id="watchPage" style="display: none;">
+            <div class="watch-container">
+                <div class="back-button">
+                    <button class="btn" id="backButton"><i class="fas fa-arrow-left"></i> Back</button>
+                </div>
+                <div class="player-container">
+                    <!-- Plyr player will be created here dynamically -->
+                    <div id="player" class="js-player"></div>
+                </div>
+                <div class="watch-info">
+                    <h2 class="watch-title" id="watchTitle"></h2>
+                    <p id="watchDescription"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Movies Page Content (initially hidden) -->
+        <div id="moviesPage" style="display: none;">
+            <h2 class="section-title">All Movies</h2>
+            <div class="media-grid" id="allMovies">
+                <!-- All movies will be populated here -->
+            </div>
+        </div>
+
+        <!-- TV Series Page Content (initially hidden) -->
+        <div id="tvPage" style="display: none;">
+            <h2 class="section-title">All TV Series</h2>
+            <div class="media-grid" id="allTV">
+                <!-- All TV series will be populated here -->
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <p class="copyright">All rights reserved ©2025</p>
+            <p class="disclaimer">Our website does not host or store any movies or any links, all content is from third-party sources.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.plyr.io/3.7.8/plyr.polyfilled.js"></script>
+    <script>
+        // API endpoints
+        const API_BASE_URL = 'https://databaseuisk-three.vercel.app/api';
+        const MEDIA_API_URL = `${API_BASE_URL}/media`;
+        
+        // State
+        let mediaData = [];
+        let filteredMovies = [];
+        let filteredTVShows = [];
+        let player = null;
+        
+        // DOM Elements
+        const mainLoader = document.getElementById('mainLoader');
+        const errorMessage = document.getElementById('errorMessage');
+        const retryButton = document.getElementById('retryButton');
+        const heroSection = document.getElementById('heroSection');
+        const latestMoviesSection = document.getElementById('latestMovies');
+        const latestTVSection = document.getElementById('latestTV');
+        const allMoviesSection = document.getElementById('allMovies');
+        const allTVSection = document.getElementById('allTV');
+        const homePage = document.getElementById('homePage');
+        const detailsPage = document.getElementById('detailsPage');
+        const watchPage = document.getElementById('watchPage');
+        const moviesPage = document.getElementById('moviesPage');
+        const tvPage = document.getElementById('tvPage');
+        const viewAllMovies = document.getElementById('viewAllMovies');
+        const viewAllTV = document.getElementById('viewAllTV');
+        const backButton = document.getElementById('backButton');
+        const playerElement = document.getElementById('player');
+        const watchTitle = document.getElementById('watchTitle');
+        const watchDescription = document.getElementById('watchDescription');
+        
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            setupEventListeners();
+            checkUrlParams();
+        });
+        
+        // Set up event listeners
+        function setupEventListeners() {
+            retryButton.addEventListener('click', fetchMediaData);
+            
+            // Navigation links
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const page = this.getAttribute('data-page');
+                    showPage(page);
+                    
+                    // Update URL without reloading
+                    const url = page === 'home' ? '/' : `/?page=${page}`;
+                    window.history.pushState({ page }, '', url);
+                });
+            });
+            
+            // View all links
+            viewAllMovies.addEventListener('click', function(e) {
+                e.preventDefault();
+                showPage('movies');
+                window.history.pushState({ page: 'movies' }, '', '/?page=movies');
+            });
+            
+            viewAllTV.addEventListener('click', function(e) {
+                e.preventDefault();
+                showPage('tv');
+                window.history.pushState({ page: 'tv' }, '', '/?page=tv');
+            });
+            
+            // Back button
+            backButton.addEventListener('click', function() {
+                // Go back to the previous page
+                if (window.history.state && window.history.state.previousPage) {
+                    showPage(window.history.state.previousPage);
+                    window.history.pushState(
+                        { page: window.history.state.previousPage }, 
+                        '', 
+                        window.history.state.previousPage === 'home' ? '/' : `/?page=${window.history.state.previousPage}`
+                    );
+                } else {
+                    // Default to home if no previous page
+                    showPage('home');
+                    window.history.pushState({ page: 'home' }, '', '/');
+                }
+            });
+            
+            // Handle browser back/forward buttons
+            window.addEventListener('popstate', function(event) {
+                if (event.state && event.state.page) {
+                    showPage(event.state.page);
+                } else {
+                    showPage('home');
+                }
+            });
+            
+            // Setup search functionality
+            setupSearch();
+            setupMobileMenu();
+        }
+        
+        // Check URL parameters on load
+        function checkUrlParams() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const page = urlParams.get('page') || (window.location.pathname === '/' && window.location.search ? 
+                            window.location.search.substring(1) : 'home');
+            const id = urlParams.get('id');
+            const watch = urlParams.get('watch');
+            const quality = urlParams.get('quality');
+            
+            if (page === 'home' || page === '') {
+                fetchMediaData();
+            } else if (watch && id) {
+                // Direct link to watch page
+                showWatchPage(id, quality);
+            } else {
+                showPage(page);
+                if (id && page !== 'movies' && page !== 'tv') {
+                    // It might be a detail page with an ID
+                    showDetailsPage(id);
+                }
+            }
+        }
+        
+        // Show specific page
+        function showPage(page) {
+            // Hide all pages
+            homePage.style.display = 'none';
+            detailsPage.style.display = 'none';
+            watchPage.style.display = 'none';
+            moviesPage.style.display = 'none';
+            tvPage.style.display = 'none';
+            
+            // Show the requested page
+            if (page === 'home') {
+                homePage.style.display = 'block';
+                if (mediaData.length === 0) {
+                    fetchMediaData();
+                }
+            } else if (page === 'movies') {
+                moviesPage.style.display = 'block';
+                renderAllMovies();
+            } else if (page === 'tv') {
+                tvPage.style.display = 'block';
+                renderAllTV();
+            } else if (page === 'details') {
+                detailsPage.style.display = 'block';
+            }
+            // Other pages (genres, languages, anime) would be handled here
+            
+            // Store the current page for back navigation
+            window.history.replaceState(
+                { ...window.history.state, previousPage: page }, 
+                '', 
+                window.location.href
+            );
+        }
+        
+        // Fetch media data from API
+        async function fetchMediaData() {
+            showLoader();
+            hideError();
+            
+            try {
+                const response = await fetch(MEDIA_API_URL);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                mediaData = await response.json();
+                
+                // Filter movies and TV shows
+                filteredMovies = mediaData.filter(item => item.type === 'movie');
+                filteredTVShows = mediaData.filter(item => item.type === 'tv');
+                
+                // Render the content
+                renderContent();
+                
+            } catch (error) {
+                console.error('Error fetching media data:', error);
+                showError();
+            } finally {
+                hideLoader();
+            }
+        }
+        
+        // Render all content sections
+        function renderContent() {
+            renderHeroSection();
+            renderLatestMovies();
+            renderLatestTVSeries();
+        }
+        
+        // Render hero section with slides
+        function renderHeroSection() {
+            heroSection.innerHTML = '';
+            
+            // Use the first 7 movies for the hero section
+            const heroMovies = filteredMovies.slice(0, 7);
+            
+            if (heroMovies.length === 0) {
+                heroSection.innerHTML = `
+                    <div style="display: flex; align-items: center; justify-content: center; height: 100%;">
+                        <p>No featured movies available</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            heroMovies.forEach((movie, index) => {
+                const slide = document.createElement('div');
+                slide.className = 'hero-slide';
+                slide.style.backgroundImage = `linear-gradient(rgba(10, 29, 60, 0.3), rgba(10, 29, 60, 0.3)), url(${movie.thumbnail})`;
+                
+                slide.innerHTML = `
+                    <div class="hero-content">
+                        <h2>${movie.title}</h2>
+                        <p>${movie.description.substring(0, 150)}...</p>
+                        <button class="btn" data-id="${movie.id}">View Details</button>
+                    </div>
+                `;
+                
+                // Add click event to the button
+                slide.querySelector('button').addEventListener('click', function() {
+                    const id = this.getAttribute('data-id');
+                    showDetailsPage(id);
+                    window.history.pushState({ page: 'details', id }, '', `/?id=${id}`);
+                });
+                
+                heroSection.appendChild(slide);
+            });
+            
+            // Activate the first slide
+            if (heroSection.firstChild) {
+                heroSection.firstChild.classList.add('active');
+            }
+            
+            // Set up automatic slide rotation if we have multiple slides
+            if (heroMovies.length > 1) {
+                let currentSlide = 0;
+                const slides = document.querySelectorAll('.hero-slide');
+                
+                setInterval(() => {
+                    slides[currentSlide].classList.remove('active');
+                    currentSlide = (currentSlide + 1) % slides.length;
+                    slides[currentSlide].classList.add('active');
+                }, 5000);
+            }
+        }
+        
+        // Render latest movies
+        function renderLatestMovies() {
+            latestMoviesSection.innerHTML = '';
+            
+            if (filteredMovies.length === 0) {
+                latestMoviesSection.innerHTML = '<p>No movies available at the moment.</p>';
+                return;
+            }
+            
+            // Show up to 10 latest movies
+            const latestMovies = filteredMovies.slice(0, 10);
+            
+            latestMovies.forEach(movie => {
+                const card = createMediaCard(movie);
+                latestMoviesSection.appendChild(card);
+            });
+        }
+        
+        // Render all movies
+        function renderAllMovies() {
+            allMoviesSection.innerHTML = '';
+            
+            if (filteredMovies.length === 0) {
+                allMoviesSection.innerHTML = '<p>No movies available at the moment.</p>';
+                return;
+            }
+            
+            filteredMovies.forEach(movie => {
+                const card = createMediaCard(movie);
+                allMoviesSection.appendChild(card);
+            });
+        }
+        
+        // Render latest TV series
+        function renderLatestTVSeries() {
+            latestTVSection.innerHTML = '';
+            
+            if (filteredTVShows.length === 0) {
+                latestTVSection.innerHTML = '<p>No TV series available at the moment.</p>';
+                return;
+            }
+            
+            // Show up to 10 latest TV shows
+            const latestTVShows = filteredTVShows.slice(0, 10);
+            
+            latestTVShows.forEach(show => {
+                const card = createMediaCard(show);
+                latestTVSection.appendChild(card);
+            });
+        }
+        
+        // Render all TV series
+        function renderAllTV() {
+            allTVSection.innerHTML = '';
+            
+            if (filteredTVShows.length === 0) {
+                allTVSection.innerHTML = '<p>No TV series available at the moment.</p>';
+                return;
+            }
+            
+            filteredTVShows.forEach(show => {
+                const card = createMediaCard(show);
+                allTVSection.appendChild(card);
+            });
+        }
+        
+        // Create a media card element
+        function createMediaCard(media) {
+            const card = document.createElement('div');
+            card.className = 'media-card';
+            card.dataset.id = media.id;
+            
+            card.innerHTML = `
+                <img src="${media.thumbnail}" alt="${media.title}" onerror="this.src='https://via.placeholder.com/300x450/0A1D3C/C0C0C0?text=No+Image'">
+                <div class="media-info">
+                    <h3>${media.title}</h3>
+                    <div class="media-meta">
+                        <span>${media.type === 'movie' ? 'Movie' : 'TV Series'}</span>
+                        <span class="rating"><i class="fas fa-star"></i> ${media.rating}</span>
+                    </div>
+                </div>
+            `;
+            
+            card.addEventListener('click', () => {
+                showDetailsPage(media.id);
+                window.history.pushState({ page: 'details', id: media.id }, '', `/?id=${media.id}`);
+            });
+            
+            return card;
+        }
+        
+        // Show details page
+        async function showDetailsPage(id) {
+            showLoader();
+            hideError();
+            
+            try {
+                // Try to find the media in our existing data first
+                let mediaItem = mediaData.find(item => item.id == id);
+                
+                // If not found, fetch from API
+                if (!mediaItem) {
+                    const response = await fetch(`${MEDIA_API_URL}/${id}`);
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    mediaItem = await response.json();
+                }
+                
+                // Hide other pages and show details page
+                homePage.style.display = 'none';
+                moviesPage.style.display = 'none';
+                tvPage.style.display = 'none';
+                watchPage.style.display = 'none';
+                detailsPage.style.display = 'block';
+                
+                // Render details
+                renderDetails(mediaItem);
+                
+                // Update URL
+                window.history.pushState({ page: 'details', id }, '', `/?id=${id}`);
+                
+            } catch (error) {
+                console.error('Error fetching media details:', error);
+                showError();
+            } finally {
+                hideLoader();
+            }
+        }
+        
+        // Render media details
+        function renderDetails(media) {
+            const detailContainer = document.querySelector('.detail-container');
+            
+            let detailsHTML = `
+                <div class="detail-header">
+                    <img src="${media.thumbnail}" alt="${media.title}" class="detail-poster" onerror="this.src='https://via.placeholder.com/300x450/0A1D3C/C0C0C0?text=No+Image'">
+                    <div class="detail-info">
+                        <h1 class="detail-title">${media.title}</h1>
+                        <div class="detail-meta">
+                            <span>⭐ ${media.rating}</span>
+                            <span>${media.type === 'movie' ? 'Movie' : 'TV Series'}</span>
+                            <span>${media.language}</span>
+                            <span>${new Date(media.release_date).getFullYear()}</span>
+                        </div>
+                        <p class="detail-description">${media.description}</p>
+            `;
+            
+            // Add quality options for movies
+            if (media.type === 'movie' && media.download_links) {
+                detailsHTML += `
+                    <div class="quality-options">
+                        <h3>Available In</h3>
+                        <div class="quality-buttons">
+                `;
+                
+                for (const [quality, info] of Object.entries(media.download_links)) {
+                    detailsHTML += `
+                        <a href="${info.url}" class="btn" target="_blank">Download ${quality.replace('download_', '').toUpperCase()}</a>
+                    `;
+                }
+                
+                // Add watch buttons if available
+                if (media.video_links) {
+                    for (const [quality, url] of Object.entries(media.video_links)) {
+                        detailsHTML += `
+                            <button class="btn btn-outline watch-btn" data-id="${media.id}" data-quality="${quality}" data-url="${url}">Watch ${quality.replace('video_', '').toUpperCase()}</button>
+                        `;
+                    }
+                }
+                
+                detailsHTML += `
+                        </div>
+                    </div>
+                `;
+            }
+            
+            detailsHTML += `
+                    </div>
+                </div>
+            `;
+            
+            // Add cast section
+            if (media.cast_members && media.cast_members.length > 0) {
+                detailsHTML += `
+                    <div class="detail-cast">
+                        <h2>Cast</h2>
+                        <div class="cast-grid">
+                `;
+                
+                media.cast_members.slice(0, 6).forEach(cast => {
+                    detailsHTML += `
+                        <div class="cast-card">
+                            <img src="${cast.image}" alt="${cast.name}" onerror="this.src='https://via.placeholder.com/100x100/0A1D3C/C0C0C0?text=No+Image'">
+                            <h4>${cast.name}</h4>
+                            <p>${cast.character}</p>
+                        </div>
+                    `;
+                });
+                
+                detailsHTML += `
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // Add seasons and episodes for TV series
+            if (media.type === 'tv' && media.seasons) {
+                detailsHTML += `
+                    <div class="seasons-container">
+                        <div class="season-selector">
+                            <label for="season-select">Select Season:</label>
+                            <select id="season-select">
+                `;
+                
+                for (const [seasonKey, season] of Object.entries(media.seasons)) {
+                    detailsHTML += `
+                        <option value="${seasonKey}">Season ${season.season_number}</option>
+                    `;
+                }
+                
+                detailsHTML += `
+                            </select>
+                        </div>
+                        <div class="episode-list" id="episodeList">
+                `;
+                
+                // Show episodes for the first season initially
+                const firstSeason = media.seasons[Object.keys(media.seasons)[0]];
+                firstSeason.episodes.forEach(episode => {
+                    detailsHTML += `
+                        <div class="episode-card">
+                            <div class="episode-info">
+                                <h4>Episode ${episode.episode_number}: ${episode.episode_name}</h4>
+                            </div>
+                            <div class="episode-actions">
+                                ${episode.download_720p ? `<a href="${episode.download_720p.url}" class="btn" target="_blank">Download</a>` : ''}
+                                ${episode.video_720p ? `<button class="btn btn-outline watch-btn" data-id="${media.id}" data-url="${episode.video_720p}" data-episode="${episode.episode_number}">Watch</button>` : ''}
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                detailsHTML += `
+                        </div>
+                    </div>
+                `;
+            }
+            
+            detailContainer.innerHTML = detailsHTML;
+            
+            // Add event listeners for watch buttons
+            document.querySelectorAll('.watch-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const id = this.getAttribute('data-id');
+                    const url = this.getAttribute('data-url');
+                    const quality = this.getAttribute('data-quality');
+                    const episode = this.getAttribute('data-episode');
+                    
+                    showWatchPage(id, quality, episode, url);
+                    window.history.pushState({ page: 'watch', id, quality, episode }, '', `/?watch=true&id=${id}&quality=${quality || '720p'}${episode ? '&episode=' + episode : ''}`);
+                });
+            });
+            
+            // Add event listener for season selector
+            if (media.type === 'tv' && media.seasons) {
+                document.getElementById('season-select').addEventListener('change', function() {
+                    const season = media.seasons[this.value];
+                    const episodeList = document.getElementById('episodeList');
+                    
+                    let episodesHTML = '';
+                    season.episodes.forEach(episode => {
+                        episodesHTML += `
+                            <div class="episode-card">
+                                <div class="episode-info">
+                                    <h4>Episode ${episode.episode_number}: ${episode.episode_name}</h4>
+                                </div>
+                                <div class="episode-actions">
+                                    ${episode.download_720p ? `<a href="${episode.download_720p.url}" class="btn" target="_blank">Download</a>` : ''}
+                                    ${episode.video_720p ? `<button class="btn btn-outline watch-btn" data-id="${media.id}" data-url="${episode.video_720p}" data-episode="${episode.episode_number}">Watch</button>` : ''}
+                                </div>
+                            </div>
+                        `;
+                    });
+                    
+                    episodeList.innerHTML = episodesHTML;
+                    
+                    // Re-add event listeners for watch buttons
+                    document.querySelectorAll('.watch-btn').forEach(btn => {
+                        btn.addEventListener('click', function() {
+                            const id = this.getAttribute('data-id');
+                            const url = this.getAttribute('data-url');
+                            const episode = this.getAttribute('data-episode');
+                            
+                            showWatchPage(id, '720p', episode, url);
+                            window.history.pushState({ page: 'watch', id, episode }, '', `/?watch=true&id=${id}&episode=${episode}`);
+                        });
+                    });
+                });
+            }
+        }
+        
+        // Show watch page with Plyr video player
+        function showWatchPage(id, quality, episode, videoUrl) {
+            // Try to find the media in our existing data first
+            const mediaItem = mediaData.find(item => item.id == id);
+            
+            if (!mediaItem && !videoUrl) {
+                console.error('Media item not found');
+                return;
+            }
+            
+            // Hide other pages and show watch page
+            homePage.style.display = 'none';
+            detailsPage.style.display = 'none';
+            moviesPage.style.display = 'none';
+            tvPage.style.display = 'none';
+            watchPage.style.display = 'block';
+            
+            // Set video info
+            watchTitle.textContent = mediaItem ? mediaItem.title : 'Video Player';
+            watchDescription.textContent = mediaItem ? mediaItem.description : '';
+            
+            // Determine the video source URL
+            let sourceUrl = videoUrl;
+            
+            if (!sourceUrl && mediaItem) {
+                if (mediaItem.type === 'movie' && mediaItem.video_links) {
+                    sourceUrl = mediaItem.video_links[`video_${quality}`] || 
+                               mediaItem.video_links[Object.keys(mediaItem.video_links)[0]];
+                } else if (mediaItem.type === 'tv' && mediaItem.seasons && episode) {
+                    // Find the episode video URL
+                    for (const season of Object.values(mediaItem.seasons)) {
+                        const episodeData = season.episodes.find(ep => ep.episode_number == episode);
+                        if (episodeData && episodeData.video_720p) {
+                            sourceUrl = episodeData.video_720p;
+                            break;
+                        }
+                    }
+                }
+            }
+            
+            // Initialize the Plyr player
+            if (player) {
+                player.destroy();
+            }
+            
+            // Clear the player container
+            playerElement.innerHTML = '';
+            
+            if (sourceUrl) {
+                // Create video element for Plyr
+                const video = document.createElement('video');
+                video.id = 'plyr-video';
+                video.poster = mediaItem ? mediaItem.thumbnail : '';
+                video.controls = true;
+                video.playsInline = true;
+                
+                // Create source element
+                const source = document.createElement('source');
+                source.src = sourceUrl;
+                source.type = 'video/mp4';
+                
+                video.appendChild(source);
+                playerElement.appendChild(video);
+                
+                // Initialize Plyr player
+                player = new Plyr(video, {
+                    controls: [
+                        'play-large',
+                        'play',
+                        'progress',
+                        'current-time',
+                        'duration',
+                        'mute',
+                        'volume',
+                        'settings',
+                        'pip',
+                        'airplay',
+                        'fullscreen'
+                    ],
+                    hideControls: true,
+                    autoplay: true
+                });
+            } else {
+                playerElement.innerHTML = `
+                    <p>Video source not available. Please try another quality option.</p>
+                `;
+            }
+            
+            // Update URL
+            window.history.pushState(
+                { page: 'watch', id, quality, episode, previousPage: window.history.state?.page || 'home' }, 
+                '', 
+                `/?watch=true&id=${id}${quality ? '&quality=' + quality : ''}${episode ? '&episode=' + episode : ''}`
+            );
+        }
+        
+        // Set up search functionality
+        function setupSearch() {
+            const searchInputs = document.querySelectorAll('.search-bar');
+            const searchResults = document.querySelectorAll('.search-results');
+            
+            searchInputs.forEach((input, index) => {
+                input.addEventListener('input', function() {
+                    const query = this.value.trim().toLowerCase();
+                    
+                    if (query.length < 2) {
+                        searchResults[index].style.display = 'none';
+                        return;
+                    }
+                    
+                    const results = mediaData.filter(item => 
+                        item.title.toLowerCase().includes(query) || 
+                        (item.description && item.description.toLowerCase().includes(query))
+                    );
+                    
+                    displaySearchResults(results, searchResults[index]);
+                });
+                
+                input.addEventListener('focus', function() {
+                    const query = this.value.trim().toLowerCase();
+                    
+                    if (query.length >= 2) {
+                        const results = mediaData.filter(item => 
+                            item.title.toLowerCase().includes(query) || 
+                            (item.description && item.description.toLowerCase().includes(query))
+                        );
+                        
+                        displaySearchResults(results, searchResults[index]);
+                    }
+                });
+                
+                input.addEventListener('blur', function() {
+                    // Hide results after a short delay to allow clicking on them
+                    setTimeout(() => {
+                        searchResults[index].style.display = 'none';
+                    }, 200);
+                });
+            });
+        }
+        
+        // Display search results
+        function displaySearchResults(results, container) {
+            container.innerHTML = '';
+            
+            if (results.length === 0) {
+                container.innerHTML = '<div class="search-result-item">No results found</div>';
+                container.style.display = 'block';
+                return;
+            }
+            
+            results.forEach(item => {
+                const resultItem = document.createElement('div');
+                resultItem.className = 'search-result-item';
+                
+                resultItem.innerHTML = `
+                    <img src="${item.thumbnail}" alt="${item.title}" onerror="this.src='https://via.placeholder.com/40x60/0A1D3C/C0C0C0?text=No+Image'">
+                    <div>
+                        <strong>${item.title}</strong>
+                        <div>${item.type === 'movie' ? 'Movie' : 'TV Series'} • <i class="fas fa-star"></i> ${item.rating}</div>
+                    </div>
+                `;
+                
+                resultItem.addEventListener('click', () => {
+                    showDetailsPage(item.id);
+                    window.history.pushState({ page: 'details', id: item.id }, '', `/?id=${item.id}`);
+                    
+                    // Clear search results and input
+                    container.style.display = 'none';
+                    document.querySelectorAll('.search-bar').forEach(input => {
+                        input.value = '';
+                    });
+                });
+                
+                container.appendChild(resultItem);
+            });
+            
+            container.style.display = 'block';
+        }
+        
+        // Setup mobile menu toggle
+        function setupMobileMenu() {
+            const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+            const mainNav = document.getElementById('mainNav');
+            
+            mobileMenuBtn.addEventListener('click', () => {
+                mainNav.classList.toggle('active');
+                
+                if (mainNav.classList.contains('active')) {
+                    mobileMenuBtn.innerHTML = '<i class="fas fa-times"></i>';
+                } else {
+                    mobileMenuBtn.innerHTML = '<i class="fas fa-bars"></i>';
+                }
+            });
+        }
+        
+        // Show loader
+        function showLoader() {
+            mainLoader.style.display = 'block';
+        }
+        
+        // Hide loader
+        function hideLoader() {
+            mainLoader.style.display = 'none';
+        }
+        
+        // Show error message
+        function showError() {
+            errorMessage.style.display = 'block';
+        }
+        
+        // Hide error message
+        function hideError() {
+            errorMessage.style.display = 'none';
+        }
+    </script>
+</body>
+</html>
