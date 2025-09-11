@@ -375,6 +375,27 @@
             font-size: 14px;
         }
         
+        /* Genres Styles */
+        .detail-genres {
+            margin-bottom: 20px;
+        }
+        
+        .genres-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        
+        .genre-tag {
+            background-color: var(--light-blue);
+            color: var(--white);
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
         .detail-description {
             margin-bottom: 20px;
             line-height: 1.8;
@@ -469,6 +490,41 @@
             border-radius: 8px;
             overflow: hidden;
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            position: relative;
+        }
+        
+        /* Player Loading Animation */
+        .player-loading {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--navy-blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+        
+        .player-loading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(192, 192, 192, 0.3);
+            border-top: 4px solid var(--light-blue);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        .player-loading-text {
+            margin-top: 20px;
+            color: var(--silver-gray);
+            font-size: 16px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
         }
         
         .watch-info {
@@ -1192,6 +1248,27 @@
                             <span>${media.language}</span>
                             <span>${new Date(media.release_date).getFullYear()}</span>
                         </div>
+            `;
+            
+            // Add genres section
+            if (media.genres && media.genres.length > 0) {
+                detailsHTML += `
+                    <div class="detail-genres">
+                        <h3>Genres</h3>
+                        <div class="genres-list">
+                `;
+                
+                media.genres.forEach(genre => {
+                    detailsHTML += `<span class="genre-tag">${genre}</span>`;
+                });
+                
+                detailsHTML += `
+                        </div>
+                    </div>
+                `;
+            }
+            
+            detailsHTML += `
                         <p class="detail-description">${media.description}</p>
             `;
             
@@ -1394,8 +1471,15 @@
                 player.destroy();
             }
             
-            // Clear the player container
-            playerElement.innerHTML = '';
+            // Clear the player container and add loading animation
+            playerElement.innerHTML = `
+                <div class="player-loading">
+                    <div>
+                        <div class="player-loading-spinner"></div>
+                        <div class="player-loading-text">Loading player...</div>
+                    </div>
+                </div>
+            `;
             
             if (sourceUrl) {
                 // Create video element for Plyr
@@ -1404,6 +1488,7 @@
                 video.poster = mediaItem ? mediaItem.thumbnail : '';
                 video.controls = true;
                 video.playsInline = true;
+                video.style.display = 'none'; // Hide until loaded
                 
                 // Create source element
                 const source = document.createElement('source');
@@ -1431,10 +1516,41 @@
                     hideControls: true,
                     autoplay: true
                 });
+                
+                // Remove loading animation when player is ready
+                player.on('ready', () => {
+                    const loadingElement = playerElement.querySelector('.player-loading');
+                    if (loadingElement) {
+                        loadingElement.remove();
+                    }
+                    video.style.display = 'block';
+                });
+                
+                // Handle loading errors
+                player.on('error', (event) => {
+                    const loadingElement = playerElement.querySelector('.player-loading');
+                    if (loadingElement) {
+                        loadingElement.innerHTML = `
+                            <div>
+                                <i class="fas fa-exclamation-circle" style="font-size: 48px; color: #ff6b6b; margin-bottom: 20px;"></i>
+                                <div class="player-loading-text" style="color: #ff6b6b;">Error loading video</div>
+                                <div style="color: var(--silver-gray); font-size: 14px; margin-top: 10px;">Please try another quality or check your connection</div>
+                            </div>
+                        `;
+                    }
+                });
+                
             } else {
-                playerElement.innerHTML = `
-                    <p>Video source not available. Please try another quality option.</p>
-                `;
+                // Remove loading and show error message
+                setTimeout(() => {
+                    playerElement.innerHTML = `
+                        <div style="padding: 60px 20px; text-align: center; background-color: rgba(10, 29, 60, 0.7);">
+                            <i class="fas fa-exclamation-circle" style="font-size: 48px; color: #ff6b6b; margin-bottom: 20px;"></i>
+                            <p style="color: #ff6b6b; font-size: 18px; margin-bottom: 10px;">Video source not available</p>
+                            <p style="color: var(--silver-gray);">Please try another quality option</p>
+                        </div>
+                    `;
+                }, 1000);
             }
             
             // Update URL
