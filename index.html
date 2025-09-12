@@ -375,27 +375,6 @@
             font-size: 14px;
         }
         
-        /* Genres Styles */
-        .detail-genres {
-            margin-bottom: 20px;
-        }
-        
-        .genres-list {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-top: 10px;
-        }
-        
-        .genre-tag {
-            background-color: var(--light-blue);
-            color: var(--white);
-            padding: 5px 12px;
-            border-radius: 15px;
-            font-size: 12px;
-            font-weight: 500;
-        }
-        
         .detail-description {
             margin-bottom: 20px;
             line-height: 1.8;
@@ -493,40 +472,6 @@
             position: relative;
         }
         
-        /* Player Loading Animation */
-        .player-loading {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-color: var(--navy-blue);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 10;
-        }
-        
-        .player-loading-spinner {
-            width: 60px;
-            height: 60px;
-            border: 4px solid rgba(192, 192, 192, 0.3);
-            border-top: 4px solid var(--light-blue);
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
-        }
-        
-        .player-loading-text {
-            margin-top: 20px;
-            color: var(--silver-gray);
-            font-size: 16px;
-        }
-        
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-        
         .watch-info {
             margin-top: 30px;
             padding: 20px;
@@ -566,12 +511,51 @@
             100% { transform: rotate(360deg); }
         }
         
+        /* Video Loader */
+        .video-loader {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60px;
+            height: 60px;
+            z-index: 10;
+            display: none;
+        }
+        
+        .video-loader:after {
+            content: " ";
+            display: block;
+            width: 48px;
+            height: 48px;
+            margin: 6px;
+            border-radius: 50%;
+            border: 6px solid var(--silver-gray);
+            border-color: var(--silver-gray) transparent var(--silver-gray) transparent;
+            animation: loader 1.2s linear infinite;
+        }
+        
         /* Error Message */
         .error-message {
             text-align: center;
             padding: 40px;
             color: #ff6b6b;
             display: none;
+        }
+        
+        /* Genres Styles */
+        .genres {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .genre-tag {
+            background-color: rgba(30, 58, 138, 0.7);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 14px;
         }
         
         /* Footer */
@@ -818,6 +802,8 @@
                     <button class="btn" id="backButton"><i class="fas fa-arrow-left"></i> Back</button>
                 </div>
                 <div class="player-container">
+                    <!-- Video loader -->
+                    <div class="video-loader" id="videoLoader"></div>
                     <!-- Plyr player will be created here dynamically -->
                     <div id="player" class="js-player"></div>
                 </div>
@@ -856,7 +842,7 @@
     <script src="https://cdn.plyr.io/3.7.8/plyr.polyfilled.js"></script>
     <script>
         // API endpoints
-        const API_BASE_URL = 'https://databaseuisk-three.vercel.app/api';
+        const API_BASE_URL = 'https://database-three-mu.vercel.app/api';
         const MEDIA_API_URL = `${API_BASE_URL}/media`;
         
         // State
@@ -883,6 +869,7 @@
         const viewAllTV = document.getElementById('viewAllTV');
         const backButton = document.getElementById('backButton');
         const playerElement = document.getElementById('player');
+        const videoLoader = document.getElementById('videoLoader');
         const watchTitle = document.getElementById('watchTitle');
         const watchDescription = document.getElementById('watchDescription');
         
@@ -961,12 +948,13 @@
             const id = urlParams.get('id');
             const watch = urlParams.get('watch');
             const quality = urlParams.get('quality');
+            const episode = urlParams.get('episode');
             
             if (page === 'home' || page === '') {
                 fetchMediaData();
             } else if (watch && id) {
                 // Direct link to watch page
-                showWatchPage(id, quality);
+                showWatchPage(id, quality, episode);
             } else {
                 showPage(page);
                 if (id && page !== 'movies' && page !== 'tv') {
@@ -1248,27 +1236,14 @@
                             <span>${media.language}</span>
                             <span>${new Date(media.release_date).getFullYear()}</span>
                         </div>
-            `;
-            
-            // Add genres section
-            if (media.genres && media.genres.length > 0) {
-                detailsHTML += `
-                    <div class="detail-genres">
-                        <h3>Genres</h3>
-                        <div class="genres-list">
-                `;
-                
-                media.genres.forEach(genre => {
-                    detailsHTML += `<span class="genre-tag">${genre}</span>`;
-                });
-                
-                detailsHTML += `
-                        </div>
-                    </div>
-                `;
-            }
-            
-            detailsHTML += `
+                        
+                        <!-- Add genres if available -->
+                        ${media.genres && media.genres.length > 0 ? `
+                            <div class="genres">
+                                ${media.genres.map(genre => `<span class="genre-tag">${genre}</span>`).join('')}
+                            </div>
+                        ` : ''}
+                        
                         <p class="detail-description">${media.description}</p>
             `;
             
@@ -1360,8 +1335,12 @@
                                 <h4>Episode ${episode.episode_number}: ${episode.episode_name}</h4>
                             </div>
                             <div class="episode-actions">
-                                ${episode.download_720p ? `<a href="${episode.download_720p.url}" class="btn" target="_blank">Download</a>` : ''}
-                                ${episode.video_720p ? `<button class="btn btn-outline watch-btn" data-id="${media.id}" data-url="${episode.video_720p}" data-episode="${episode.episode_number}">Watch</button>` : ''}
+                                ${episode.download_720p ? `<a href="${episode.download_720p.url}" class="btn" target="_blank">Download 720p</a>` : ''}
+                                ${episode.download_1080p ? `<a href="${episode.download_1080p.url}" class="btn" target="_blank">Download 1080p</a>` : ''}
+                                ${episode.download_2160p && episode.download_2160p.url ? `<a href="${episode.download_2160p.url}" class="btn" target="_blank">Download 4K</a>` : ''}
+                                ${episode.video_720p ? `<button class="btn btn-outline watch-btn" data-id="${media.id}" data-url="${episode.video_720p}" data-episode="${episode.episode_number}" data-quality="720p">Watch 720p</button>` : ''}
+                                ${episode.video_1080p ? `<button class="btn btn-outline watch-btn" data-id="${media.id}" data-url="${episode.video_1080p}" data-episode="${episode.episode_number}" data-quality="1080p">Watch 1080p</button>` : ''}
+                                ${episode.video_2160p && episode.video_2160p !== "" ? `<button class="btn btn-outline watch-btn" data-id="${media.id}" data-url="${episode.video_2160p}" data-episode="${episode.episode_number}" data-quality="2160p">Watch 4K</button>` : ''}
                             </div>
                         </div>
                     `;
@@ -1402,8 +1381,12 @@
                                     <h4>Episode ${episode.episode_number}: ${episode.episode_name}</h4>
                                 </div>
                                 <div class="episode-actions">
-                                    ${episode.download_720p ? `<a href="${episode.download_720p.url}" class="btn" target="_blank">Download</a>` : ''}
-                                    ${episode.video_720p ? `<button class="btn btn-outline watch-btn" data-id="${media.id}" data-url="${episode.video_720p}" data-episode="${episode.episode_number}">Watch</button>` : ''}
+                                    ${episode.download_720p ? `<a href="${episode.download_720p.url}" class="btn" target="_blank">Download 720p</a>` : ''}
+                                    ${episode.download_1080p ? `<a href="${episode.download_1080p.url}" class="btn" target="_blank">Download 1080p</a>` : ''}
+                                    ${episode.download_2160p && episode.download_2160p.url ? `<a href="${episode.download_2160p.url}" class="btn" target="_blank">Download 4K</a>` : ''}
+                                    ${episode.video_720p ? `<button class="btn btn-outline watch-btn" data-id="${media.id}" data-url="${episode.video_720p}" data-episode="${episode.episode_number}" data-quality="720p">Watch 720p</button>` : ''}
+                                    ${episode.video_1080p ? `<button class="btn btn-outline watch-btn" data-id="${media.id}" data-url="${episode.video_1080p}" data-episode="${episode.episode_number}" data-quality="1080p">Watch 1080p</button>` : ''}
+                                    ${episode.video_2160p && episode.video_2160p !== "" ? `<button class="btn btn-outline watch-btn" data-id="${media.id}" data-url="${episode.video_2160p}" data-episode="${episode.episode_number}" data-quality="2160p">Watch 4K</button>` : ''}
                                 </div>
                             </div>
                         `;
@@ -1416,10 +1399,11 @@
                         btn.addEventListener('click', function() {
                             const id = this.getAttribute('data-id');
                             const url = this.getAttribute('data-url');
+                            const quality = this.getAttribute('data-quality');
                             const episode = this.getAttribute('data-episode');
                             
-                            showWatchPage(id, '720p', episode, url);
-                            window.history.pushState({ page: 'watch', id, episode }, '', `/?watch=true&id=${id}&episode=${episode}`);
+                            showWatchPage(id, quality, episode, url);
+                            window.history.pushState({ page: 'watch', id, quality, episode }, '', `/?watch=true&id=${id}&quality=${quality}&episode=${episode}`);
                         });
                     });
                 });
@@ -1458,8 +1442,9 @@
                     // Find the episode video URL
                     for (const season of Object.values(mediaItem.seasons)) {
                         const episodeData = season.episodes.find(ep => ep.episode_number == episode);
-                        if (episodeData && episodeData.video_720p) {
-                            sourceUrl = episodeData.video_720p;
+                        if (episodeData) {
+                            sourceUrl = episodeData[`video_${quality}`] || 
+                                       episodeData.video_720p;
                             break;
                         }
                     }
@@ -1471,15 +1456,9 @@
                 player.destroy();
             }
             
-            // Clear the player container and add loading animation
-            playerElement.innerHTML = `
-                <div class="player-loading">
-                    <div>
-                        <div class="player-loading-spinner"></div>
-                        <div class="player-loading-text">Loading player...</div>
-                    </div>
-                </div>
-            `;
+            // Clear the player container and add loading spinner
+            playerElement.innerHTML = '';
+            videoLoader.style.display = 'block';
             
             if (sourceUrl) {
                 // Create video element for Plyr
@@ -1488,7 +1467,6 @@
                 video.poster = mediaItem ? mediaItem.thumbnail : '';
                 video.controls = true;
                 video.playsInline = true;
-                video.style.display = 'none'; // Hide until loaded
                 
                 // Create source element
                 const source = document.createElement('source');
@@ -1517,40 +1495,30 @@
                     autoplay: true
                 });
                 
-                // Remove loading animation when player is ready
+                // Handle player events to show/hide loader
                 player.on('ready', () => {
-                    const loadingElement = playerElement.querySelector('.player-loading');
-                    if (loadingElement) {
-                        loadingElement.remove();
-                    }
-                    video.style.display = 'block';
+                    videoLoader.style.display = 'none';
                 });
                 
-                // Handle loading errors
-                player.on('error', (event) => {
-                    const loadingElement = playerElement.querySelector('.player-loading');
-                    if (loadingElement) {
-                        loadingElement.innerHTML = `
-                            <div>
-                                <i class="fas fa-exclamation-circle" style="font-size: 48px; color: #ff6b6b; margin-bottom: 20px;"></i>
-                                <div class="player-loading-text" style="color: #ff6b6b;">Error loading video</div>
-                                <div style="color: var(--silver-gray); font-size: 14px; margin-top: 10px;">Please try another quality or check your connection</div>
-                            </div>
-                        `;
-                    }
+                player.on('waiting', () => {
+                    videoLoader.style.display = 'block';
                 });
                 
-            } else {
-                // Remove loading and show error message
-                setTimeout(() => {
+                player.on('playing', () => {
+                    videoLoader.style.display = 'none';
+                });
+                
+                player.on('error', () => {
+                    videoLoader.style.display = 'none';
                     playerElement.innerHTML = `
-                        <div style="padding: 60px 20px; text-align: center; background-color: rgba(10, 29, 60, 0.7);">
-                            <i class="fas fa-exclamation-circle" style="font-size: 48px; color: #ff6b6b; margin-bottom: 20px;"></i>
-                            <p style="color: #ff6b6b; font-size: 18px; margin-bottom: 10px;">Video source not available</p>
-                            <p style="color: var(--silver-gray);">Please try another quality option</p>
-                        </div>
+                        <p>Error loading video. Please try another quality option.</p>
                     `;
-                }, 1000);
+                });
+            } else {
+                videoLoader.style.display = 'none';
+                playerElement.innerHTML = `
+                    <p>Video source not available. Please try another quality option.</p>
+                `;
             }
             
             // Update URL
