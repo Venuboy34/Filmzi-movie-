@@ -38,6 +38,37 @@
             padding: 0 15px;
         }
         
+        /* Ad Container Styles */
+        .ad-container {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+            width: 100%;
+        }
+        
+        .ad-sidebar {
+            position: fixed;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 99;
+        }
+        
+        .ad-left {
+            left: 10px;
+        }
+        
+        .ad-right {
+            right: 10px;
+        }
+        
+        .ad-popunder {
+            position: fixed;
+            top: -1000px;
+            left: -1000px;
+            opacity: 0;
+            z-index: -1;
+        }
+        
         /* Header Styles */
         header {
             background-color: rgba(10, 29, 60, 0.95);
@@ -588,6 +619,10 @@
             .media-grid {
                 grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
             }
+            
+            .ad-sidebar {
+                display: none;
+            }
         }
         
         @media (max-width: 768px) {
@@ -656,6 +691,10 @@
                 width: 100%;
                 margin-right: 0;
             }
+            
+            .ad-sidebar {
+                display: none;
+            }
         }
         
         @media (max-width: 576px) {
@@ -701,10 +740,46 @@
                 width: 100%;
                 justify-content: space-between;
             }
+            
+            .ad-sidebar {
+                display: none;
+            }
         }
     </style>
 </head>
 <body>
+    <!-- Popunder Ad (hidden) -->
+    <div class="ad-popunder">
+        <script type='text/javascript' src='//pl27720970.revenuecpmgate.com/0f/0f/35/0f0f35ab0b5484865630fbd44aa38b93.js'></script>
+    </div>
+
+    <!-- Sidebar Ads -->
+    <div class="ad-sidebar ad-left">
+        <script type="text/javascript">
+            atOptions = {
+                'key' : '751e608f61178d19ba1d3d96f023b5ea',
+                'format' : 'iframe',
+                'height' : 300,
+                'width' : 160,
+                'params' : {}
+            };
+        </script>
+        <script type="text/javascript" src="//www.highperformanceformat.com/751e608f61178d19ba1d3d96f023b5ea/invoke.js"></script>
+    </div>
+    
+    <div class="ad-sidebar ad-right">
+        <script type="text/javascript">
+            atOptions = {
+                'key' : '751e608f61178d19ba1d3d96f023b5ea',
+                'format' : 'iframe',
+                'height' : 300,
+                'width' : 160,
+                'params' : {}
+            };
+        </script>
+        <script type="text/javascript" src="//www.highperformanceformat.com/751e608f61178d19ba1d3d96f023b5ea/invoke.js"></script>
+    </div>
+
     <!-- Header with Navigation -->
     <header>
         <div class="container">
@@ -749,10 +824,30 @@
     <main class="container">
         <!-- Home Page Content -->
         <div id="homePage">
+            <!-- Top Banner Ad -->
+            <div class="ad-container">
+                <script type="text/javascript">
+                    atOptions = {
+                        'key' : '6b4c0b95f5eef78d6c3db56dbf28e91c',
+                        'format' : 'iframe',
+                        'height' : 60,
+                        'width' : 468,
+                        'params' : {}
+                    };
+                </script>
+                <script type="text/javascript" src="//www.highperformanceformat.com/6b4c0b95f5eef78d6c3db56dbf28e91c/invoke.js"></script>
+            </div>
+
             <!-- Hero Section -->
             <section class="hero" id="heroSection">
                 <!-- Hero slides will be populated here -->
             </section>
+
+            <!-- Middle Banner Ad -->
+            <div class="ad-container">
+                <script async="async" data-cfasync="false" src="//pl27720984.revenuecpmgate.com/e39007fd0fa01e6598c5d51521a22d80/invoke.js"></script>
+                <div id="container-e39007fd0fa01e6598c5d51521a22d80"></div>
+            </div>
 
             <!-- Loading Spinner -->
             <div class="loader" id="mainLoader"></div>
@@ -776,6 +871,20 @@
                 </div>
             </section>
 
+            <!-- Banner Ad between sections -->
+            <div class="ad-container">
+                <script type="text/javascript">
+                    atOptions = {
+                        'key' : '6b4c0b95f5eef78d6c3db56dbf28e91c',
+                        'format' : 'iframe',
+                        'height' : 60,
+                        'width' : 468,
+                        'params' : {}
+                    };
+                </script>
+                <script type="text/javascript" src="//www.highperformanceformat.com/6b4c0b95f5eef78d6c3db56dbf28e91c/invoke.js"></script>
+            </div>
+
             <!-- Latest TV Series Section -->
             <section>
                 <h2 class="section-title">
@@ -786,11 +895,30 @@
                     <!-- Latest TV series will be populated here -->
                 </div>
             </section>
+
+            <!-- Bottom Banner Ad -->
+            <div class="ad-container">
+                <script async="async" data-cfasync="false" src="//pl27720984.revenuecpmgate.com/e39007fd0fa01e6598c5d51521a22d80/invoke.js"></script>
+                <div id="container-e39007fd0fa01e6598c5d51521a22d80"></div>
+            </div>
         </div>
 
         <!-- Details Page Content (initially hidden) -->
         <div id="detailsPage" style="display: none;">
             <div class="detail-container">
+                <!-- Top Banner Ad -->
+                <div class="ad-container">
+                    <script type="text/javascript">
+                        atOptions = {
+                            'key' : '6b4c0b95f5eef78d6c3db56dbf28e91c',
+                            'format' : 'iframe',
+                            'height' : 60,
+                            'width' : 468,
+                            'params' : {}
+                        };
+                    </script>
+                    <script type="text/javascript" src="//www.highperformanceformat.com/6b4c0b95f5eef78d6c3db56dbf28e91c/invoke.js"></script>
+                </div>
                 <!-- Details content will be populated here -->
             </div>
         </div>
@@ -801,32 +929,138 @@
                 <div class="back-button">
                     <button class="btn" id="backButton"><i class="fas fa-arrow-left"></i> Back</button>
                 </div>
+                
+                <!-- Top Banner Ad -->
+                <div class="ad-container">
+                    <script type="text/javascript">
+                        atOptions = {
+                            'key' : '6b4c0b95f5eef78d6c3db56dbf28e91c',
+                            'format' : 'iframe',
+                            'height' : 60,
+                            'width' : 468,
+                            'params' : {}
+                        };
+                    </script>
+                    <script type="text/javascript" src="//www.highperformanceformat.com/6b4c0b95f5eef78d6c3db56dbf28e91c/invoke.js"></script>
+                </div>
+                
                 <div class="player-container">
                     <!-- Video loader -->
                     <div class="video-loader" id="videoLoader"></div>
                     <!-- Plyr player will be created here dynamically -->
                     <div id="player" class="js-player"></div>
                 </div>
+                
+                <!-- Middle Banner Ad -->
+                <div class="ad-container">
+                    <script async="async" data-cfasync="false" src="//pl27720984.revenuecpmgate.com/e39007fd0fa01e6598c5d51521a22d80/invoke.js"></script>
+                    <div id="container-e39007fd0fa01e6598c5d51521a22d80"></div>
+                </div>
+                
                 <div class="watch-info">
                     <h2 class="watch-title" id="watchTitle"></h2>
                     <p id="watchDescription"></p>
+                </div>
+                
+                <!-- Bottom Banner Ad -->
+                <div class="ad-container">
+                    <script type="text/javascript">
+                        atOptions = {
+                            'key' : '6b4c0b95f5eef78d6c3db56dbf28e91c',
+                            'format' : 'iframe',
+                            'height' : 60,
+                            'width' : 468,
+                            'params' : {}
+                        };
+                    </script>
+                    <script type="text/javascript" src="//www.highperformanceformat.com/6b4c0b95f5eef78d6c3db56dbf28e91c/invoke.js"></script>
                 </div>
             </div>
         </div>
 
         <!-- Movies Page Content (initially hidden) -->
         <div id="moviesPage" style="display: none;">
+            <!-- Top Banner Ad -->
+            <div class="ad-container">
+                <script type="text/javascript">
+                    atOptions = {
+                        'key' : '6b4c0b95f5eef78d6c3db56dbf28e91c',
+                        'format' : 'iframe',
+                        'height' : 60,
+                        'width' : 468,
+                        'params' : {}
+                    };
+                </script>
+                <script type="text/javascript" src="//www.highperformanceformat.com/6b4c0b95f5eef78d6c3db56dbf28e91c/invoke.js"></script>
+            </div>
+            
             <h2 class="section-title">All Movies</h2>
+            
+            <!-- Middle Banner Ad -->
+            <div class="ad-container">
+                <script async="async" data-cfasync="false" src="//pl27720984.revenuecpmgate.com/e39007fd0fa01e6598c5d51521a22d80/invoke.js"></script>
+                <div id="container-e39007fd0fa01e6598c5d51521a22d80"></div>
+            </div>
+            
             <div class="media-grid" id="allMovies">
                 <!-- All movies will be populated here -->
+            </div>
+            
+            <!-- Bottom Banner Ad -->
+            <div class="ad-container">
+                <script type="text/javascript">
+                    atOptions = {
+                        'key' : '6b4c0b95f5eef78d6c3db56dbf28e91c',
+                        'format' : 'iframe',
+                        'height' : 60,
+                        'width' : 468,
+                        'params' : {}
+                    };
+                </script>
+                <script type="text/javascript" src="//www.highperformanceformat.com/6b4c0b95f5eef78d6c3db56dbf28e91c/invoke.js"></script>
             </div>
         </div>
 
         <!-- TV Series Page Content (initially hidden) -->
         <div id="tvPage" style="display: none;">
+            <!-- Top Banner Ad -->
+            <div class="ad-container">
+                <script type="text/javascript">
+                    atOptions = {
+                        'key' : '6b4c0b95f5eef78d6c3db56dbf28e91c',
+                        'format' : 'iframe',
+                        'height' : 60,
+                        'width' : 468,
+                        'params' : {}
+                    };
+                </script>
+                <script type="text/javascript" src="//www.highperformanceformat.com/6b4c0b95f5eef78d6c3db56dbf28e91c/invoke.js"></script>
+            </div>
+            
             <h2 class="section-title">All TV Series</h2>
+            
+            <!-- Middle Banner Ad -->
+            <div class="ad-container">
+                <script async="async" data-cfasync="false" src="//pl27720984.revenuecpmgate.com/e39007fd0fa01e6598c5d51521a22d80/invoke.js"></script>
+                <div id="container-e39007fd0fa01e6598c5d51521a22d80"></div>
+            </div>
+            
             <div class="media-grid" id="allTV">
                 <!-- All TV series will be populated here -->
+            </div>
+            
+            <!-- Bottom Banner Ad -->
+            <div class="ad-container">
+                <script type="text/javascript">
+                    atOptions = {
+                        'key' : '6b4c0b95f5eef78d6c3db56dbf28e91c',
+                        'format' : 'iframe',
+                        'height' : 60,
+                        'width' : 468,
+                        'params' : {}
+                    };
+                </script>
+                <script type="text/javascript" src="//www.highperformanceformat.com/6b4c0b95f5eef78d6c3db56dbf28e91c/invoke.js"></script>
             </div>
         </div>
     </main>
@@ -834,10 +1068,32 @@
     <!-- Footer -->
     <footer>
         <div class="container">
+            <!-- Footer Banner Ad -->
+            <div class="ad-container">
+                <script async="async" data-cfasync="false" src="//pl27720984.revenuecpmgate.com/e39007fd0fa01e6598c5d51521a22d80/invoke.js"></script>
+                <div id="container-e39007fd0fa01e6598c5d51521a22d80"></div>
+            </div>
+            
             <p class="copyright">All rights reserved ©2025</p>
             <p class="disclaimer">Our website does not host or store any movies or any links, all content is from third-party sources.</p>
         </div>
     </footer>
+
+    <!-- Smart Link Integration -->
+    <script type="text/javascript">
+        // Smart Link integration
+        function integrateSmartLinks() {
+            // This would be used to monetize dead links or add redirects
+            // For now, we'll just add it as a script
+            const smartLinkScript = document.createElement('script');
+            smartLinkScript.type = 'text/javascript';
+            smartLinkScript.src = '//www.revenuecpmgate.com/f7i6chap?key=0dfb992d561aae939d7a37db4f53da11';
+            document.head.appendChild(smartLinkScript);
+        }
+        
+        // Initialize smart links when page loads
+        window.addEventListener('load', integrateSmartLinks);
+    </script>
 
     <script src="https://cdn.plyr.io/3.7.8/plyr.polyfilled.js"></script>
     <script>
